@@ -1,0 +1,9 @@
+*.onnx
+*.part
+build/
+dist/
+payload.zip
+__pycache__/
+*.bak*
+gizli/
+ARKA_PLAN_SILICI.md

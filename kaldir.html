@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src file: 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src file: data: blob:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>Arka Plan Silici — Kaldır</title>
+<style>
+:root{--font:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1c1c1e;color:#f5f5f7;font:13px/1.45 var(--font);overflow:hidden;user-select:none}
+body::after{content:"";position:fixed;inset:0;border:1px solid rgba(255,255,255,.1);pointer-events:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:default}
+#titlebar{height:40px;display:flex;align-items:center;padding:0 14px}
+.lights{display:flex;gap:8px}
+.l{width:12px;height:12px;border-radius:50%;display:grid;place-items:center}
+.l svg{width:8px;height:8px;fill:none;stroke:rgba(0,0,0,.6);stroke-width:2.6;stroke-linecap:round;opacity:0}
+.lights:hover .l svg{opacity:1}
+.close{background:#ff5f57}.min{background:#febc2e}.max{background:#4a4a4e}
+.c{text-align:center;padding:6px 36px 0}
+img{width:72px;height:72px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+h1{font-size:16px;font-weight:600;margin:12px 0 6px}
+p{color:#a1a1a8;margin:0 0 6px}
+small{display:block;color:#6e6e75;font-size:11px;word-break:break-all;margin-bottom:20px}
+.acts{display:flex;gap:10px;justify-content:center}
+.btn{height:30px;min-width:110px;padding:0 16px;border-radius:7px;background:#36363b;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);font-weight:500}
+.btn:hover{background:#424248}
+.btn.red{background:linear-gradient(#ff5d52,#e8362b);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.btn.red:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.4}
+</style>
+</head>
+<body>
+<div id="titlebar"><div class="lights">
+  <button class="l close" id="wClose"><svg viewBox="0 0 10 10"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5"/></svg></button>
+  <button class="l min" id="wMin"><svg viewBox="0 0 10 10"><path d="M2 5h6"/></svg></button>
+  <span class="l max"></span></div></div>
+<div class="c">
+  <img src="icon.png" alt="">
+  <h1 id="h">Arka Plan Silici kaldırılsın mı?</h1>
+  <p id="p">Program, kısayolları ve sağ tık seçeneği silinecek. Kaydettiğin resimlere ve yedeklere dokunulmaz.</p>
+  <small id="dir"></small>
+  <div class="acts" id="acts"><button class="btn" id="bNo">Vazgeç</button><button class="btn red" id="bYes">Kaldır</button></div>
+</div>
+<script src="dil.js"></script>
+<script>
+setLang(LANG); document.title=T('Arka Plan Silici — Kaldır');
+const $=id=>document.getElementById(id), API=()=>window.pywebview&&window.pywebview.api;
+$('wClose').onclick=$('bNo').onclick=()=>API().win_close();
+$('wMin').onclick=()=>API().win_min();
+$('titlebar').addEventListener('mousedown',e=>{ if(e.button===0&&!e.target.closest('button')) API().win_drag(); });
+$('bYes').onclick=async()=>{ $('bYes').disabled=$('bNo').disabled=true; $('bYes').textContent=T('Kaldırılıyor…');
+  const r=await API().uninstall();
+  if(r.ok){ $('h').textContent=T('Arka Plan Silici kaldırıldı'); $('p').textContent=T('Güle güle! Pencereyi kapattığında son dosyalar da silinecek.');
+    $('acts').innerHTML='<button class="btn" id="bOk"></button>'; $('bOk').textContent=T('Kapat'); $('bOk').onclick=()=>API().win_close(); }
+  else { $('h').textContent=T('Kaldırılamadı'); $('p').textContent=r.error; $('bNo').disabled=false; $('bYes').style.display='none'; } };
+addEventListener('pywebviewready',async()=>{ const i=await API().info(); $('dir').textContent=i.dir; });
+</script>
+</body>
+</html>
