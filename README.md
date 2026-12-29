@@ -89,4 +89,10 @@ Use `python build.py` to create the installer in `build/release`. Code comments 
 
 The AI model is [BiRefNet](https://github.com/ZhengPeng7/BiRefNet) (lite), from the [ONNX export](https://huggingface.co/onnx-community/BiRefNet_lite-ONNX) by onnx-community. The app is built with [pywebview](https://pywebview.flowrl.com/), [ONNX Runtime](https://onnxruntime.ai/), [Pillow](https://python-pillow.org/), [NumPy](https://numpy.org/) and [PyInstaller](https://pyinstaller.org/).
 
+## License
+
+**Free to use. Not for sale.** You can use, share and modify this app for free, as long as you keep the copyright and license notice. You may not sell it, or sell a product or service that is mainly this app. See [LICENSE](LICENSE) (MIT with the Commons Clause).
+
+The AI model and the libraries listed above have their own licenses.
+
 Made by **DluciferD**
