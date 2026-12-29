@@ -16,7 +16,7 @@ Get `Background-Remover-Setup-2.1.exe` from the [Releases](../../releases) page 
 - About 350 MB of disk space. The AI step can use around 5 GB of memory while it runs
 - No administrator rights and no graphics card needed
 
-The installer is not code-signed, so Windows SmartScreen may show an "unknown publisher" warning.
+GitHub Actions builds the installer from the source code in this repository. It is not code-signed, so Windows SmartScreen may show an "unknown publisher" warning.
 
 ## One-click color removal
 

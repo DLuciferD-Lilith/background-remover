@@ -1,0 +1,61 @@
+name: Build installer
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install -r requirements.txt
+      - run: python test/dil_testi.py
+      - run: python download_model.py
+      - run: python build.py
+      - name: Try the built app on a sample image
+        continue-on-error: true
+        timeout-minutes: 4
+        shell: pwsh
+        run: |
+          Copy-Item icon.png "$env:RUNNER_TEMP\sample.png"
+          $env:ARKA_TEST_OUT = "$env:RUNNER_TEMP\result.json"
+          Start-Process "build\app\Arka Plan Silici\Arka Plan Silici.exe" "$env:RUNNER_TEMP\sample.png" -Wait
+          Get-Content $env:ARKA_TEST_OUT
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $exe = (Get-Item build\release\*.exe).FullName
+          $sha = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+          @"
+          Remove image backgrounds on Windows, entirely on your computer.
+
+          Download the ``.exe`` below and run it. Windows 10 or 11, 64-bit. No administrator rights needed.
+
+          - One-click background removal with a local AI model
+          - One-click color removal with adjustable tolerance
+          - Smart rectangle, eraser, restore brush and crop
+          - English and Turkish interface
+
+          Built from the source code by GitHub Actions. It is not code-signed, so Windows SmartScreen may show an "unknown publisher" warning.
+
+          SHA-256: ``$sha``
+          "@ | Set-Content notes.md
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -ne 0) { gh release create $tag --verify-tag --draft --title "Background Remover $($tag.TrimStart('v'))" --notes-file notes.md }
+          gh release upload $tag $exe --clobber
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          gh release edit $tag --draft=false --title "Background Remover $($tag.TrimStart('v'))" --notes-file notes.md
+          exit $LASTEXITCODE
